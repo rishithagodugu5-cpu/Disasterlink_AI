@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CrisisLink AI - Command Console</title>
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">CL</div>
+    <div>
+      <h1>CrisisLink AI</h1>
+      <span>EMERGENCY COORDINATION CONSOLE</span>
+    </div>
+  </div>
+
+  <div class="stats-bar" id="stats-bar">
+    <div class="stat">
+      <span class="stat-value" id="stat-sos">0</span>
+      <span class="stat-label">Active SOS</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value" id="stat-requests">0</span>
+      <span class="stat-label">Open Requests</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value" id="stat-users">0</span>
+      <span class="stat-label">Registered</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value" id="stat-volunteers">0</span>
+      <span class="stat-label">Responders</span>
+    </div>
+  </div>
+
+  <div class="status-pill"><span class="dot"></span> LIVE · CONNECTED</div>
+</header>
+
+<div class="layout">
+  <div class="main">
+    <div class="tabs">
+      <div class="tab active" data-tab="sos">🆘 SOS</div>
+      <div class="tab" data-tab="register">🪪 Register</div>
+      <div class="tab" data-tab="marketplace">📦 Resource Marketplace</div>
+      <div class="tab" data-tab="hazard">📷 Hazard Detector</div>
+      <div class="tab" data-tab="chat">💬 Emergency Chatbot</div>
+    </div>
+
+    <!-- SOS VIEW -->
+    <div class="view active" id="view-sos">
+      <div class="panel">
+        <h2>Send SOS</h2>
+        <p class="sub">One tap sends your location and emergency details to nearby responders.</p>
+
+        <label>Full name</label>
+        <input id="sos-name" placeholder="e.g. Priya Rao" />
+
+        <div class="row">
+          <div>
+            <label>Blood group</label>
+            <select id="sos-blood">
+              <option>Unknown</option>
+              <option>O+</option><option>O-</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option>
+            </select>
+          </div>
+          <div>
+            <label>Disaster type</label>
+            <select id="sos-disaster">
+              <option>Flood</option><option>Fire</option><option>Earthquake</option>
+              <option>Cyclone</option><option>Landslide</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Emergency contact</label>
+        <input id="sos-contact" placeholder="Phone number" />
+
+        <label>Notes (optional)</label>
+        <textarea id="sos-notes" rows="2" placeholder="e.g. trapped on 2nd floor, need boat"></textarea>
+
+        <button class="primary" onclick="sendSOS()">🆘 Send SOS Now</button>
+        <p class="sub" id="sos-status" style="margin-top:10px;"></p>
+      </div>
+    </div>
+
+    <!-- REGISTER VIEW (Module 2) -->
+    <div class="view" id="view-register">
+      <div class="panel">
+        <h2>Register</h2>
+        <p class="sub">Join the response network. Pick the role that fits you.</p>
+
+        <div class="role-grid" id="role-grid"></div>
+
+        <label>Full name / organization contact</label>
+        <input id="reg-name" placeholder="e.g. Arjun Mehta" />
+
+        <div class="row">
+          <div>
+            <label>Phone</label>
+            <input id="reg-phone" placeholder="Phone number" />
+          </div>
+          <div id="reg-org-wrap" style="display:none;">
+            <label>Organization name</label>
+            <input id="reg-org" placeholder="e.g. Red Cross Hyderabad" />
+          </div>
+        </div>
+
+        <button class="primary" onclick="registerUser()">Register</button>
+        <p class="sub" id="reg-status" style="margin-top:10px;"></p>
+      </div>
+    </div>
+
+    <!-- MARKETPLACE VIEW (Module 2) -->
+    <div class="view" id="view-marketplace">
+      <div class="panel">
+        <h2>Request a Resource</h2>
+        <p class="sub">Select what you need. Nearby volunteers, NGOs, and responders see it instantly.</p>
+
+        <div class="resource-grid" id="resource-grid"></div>
+
+        <div class="row">
+          <div>
+            <label>Requester name</label>
+            <input id="res-name" placeholder="Your name" />
+          </div>
+          <div>
+            <label>Quantity</label>
+            <input id="res-qty" placeholder="e.g. 20 units" value="1" />
+          </div>
+        </div>
+
+        <label>Urgency</label>
+        <div class="urgency-picker" id="urgency-picker">
+          <div class="urgency-opt low" data-val="Low">Low</div>
+          <div class="urgency-opt medium active" data-val="Medium">Medium</div>
+          <div class="urgency-opt critical" data-val="Critical">Critical</div>
+        </div>
+
+        <label>Notes (optional)</label>
+        <textarea id="res-notes" rows="2" placeholder="e.g. needed at Block C relief camp"></textarea>
+
+        <button class="primary" onclick="requestResource()">Post Request</button>
+        <p class="sub" id="res-status" style="margin-top:10px;"></p>
+      </div>
+
+      <div class="panel" style="margin-top:18px;">
+        <h2>Open Requests</h2>
+        <p class="sub">Tap "I can help" to offer a resource you have available.</p>
+        <div id="requests-list"><p class="empty">No open requests yet.</p></div>
+      </div>
+    </div>
+
+    <!-- HAZARD VIEW -->
+    <div class="view" id="view-hazard">
+      <div class="panel">
+        <h2>Road Hazard Detector</h2>
+        <p class="sub">Upload a road photo. Computer vision analyzes color and texture signatures to flag flooding, fire, or debris.</p>
+
+        <div class="drop" id="dropzone">Click to upload an image (or drag one here)</div>
+        <input type="file" id="file-input" accept="image/*" style="display:none" />
+        <img id="preview" />
+
+        <button class="primary" onclick="detectHazard()" style="margin-top:6px;">Analyze Image</button>
+
+        <div class="result-card" id="hazard-result" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- CHAT VIEW -->
+    <div class="view" id="view-chat">
+      <div class="panel">
+        <h2>Emergency Assistant</h2>
+        <p class="sub">Ask about first aid, survival tips, shelters, or emergency numbers.</p>
+
+        <div class="chat-window" id="chat-window">
+          <div class="msg bot">Hi, I'm the CrisisLink assistant. Ask me things like "what do I do in a flood" or "first aid for bleeding".</div>
+        </div>
+        <div class="chat-input-row">
+          <input id="chat-input" placeholder="Type your question..." onkeydown="if(event.key==='Enter') sendChat()" />
+          <button class="secondary" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside>
+    <h3>Live Activity Feed</h3>
+    <div id="feed"><p class="empty">No activity yet.</p></div>
+  </aside>
+</div>
+
+<div class="toast-stack" id="toast-stack"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
